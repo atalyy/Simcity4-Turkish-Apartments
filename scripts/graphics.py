@@ -112,7 +112,7 @@ def model(triangles, texture_iid):
                 normal_axis = max(range(3), key=lambda index: abs(normal[index]))
                 s, t = [coords[index] for index in range(3) if index != normal_axis]
                 u = (x0 + 3 + (s % 3.2) / 3.2 * 10) / ATLAS[0]
-                v = 1 - (y0 + 3 + (t % 3.2) / 3.2 * 10) / ATLAS[1]
+                v = (y0 + 3 + (t % 3.2) / 3.2 * 10) / ATLAS[1]
                 vertex = (x, z, -y, u, v)
                 if vertex not in seen:
                     seen[vertex] = len(seen)

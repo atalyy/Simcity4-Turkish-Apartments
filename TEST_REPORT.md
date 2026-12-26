@@ -1,3 +1,27 @@
+# Turkish Apartments V0.3.0 · Kök Neden Analizi (`sc4-hata.jpg`) ve Yıldız Pilot Kurulumu
+
+**Oyun içi kabul: Pending In-Game Testing.** Bu görevde SimCity 4 başlatılmadı ve orijinal oyun dosyaları ile mevcut şehir kayıtları (`Regions/`) değiştirilmedi.
+
+## `sc4-hata.jpg` Kök Neden Raporu
+
+1. **Aktif `Plugins` klasöründe hâlâ V0.1 kuruluydu:**
+   `C:\Users\Excalibur\OneDrive\Belgeler\SimCity 4\Plugins\KaraProduction\TurkishApartments` içinde tüm 15 apartman (dahil `04-yildiz.SC4Model`, `225.686` bayt, 1 S3D / 1 FSH) V0.1 True3D sürümüydü. `releases/SC4-Turkish-Apartments-v0.3.0-pilot.zip` içindeki `04-yildiz.SC4Model` (`3.523.340` bayt, 20 S3D / 40 FSH) oyun klasörüne kurulmamıştı.
+2. **Turkuaz / yeşil renk hatasının temel nedeni (`graphics.py` UV V-flip hatası):**
+   - `scripts/graphics.py` DXT1 (`0x60`) kodlaması **doğru RGB sırası** üretmektedir (ör. `RGB(200,60,40)` → DXT1 `c0=0xC9E5` → çözülen `RGB(205,60,41)`). Sorun BGRA/RGBA kanal takası değildir.
+   - `scripts/graphics.py` satır 115'te `v = 1 - (y0 + 3 + (t % 3.2) / 3.2 * 10) / ATLAS[1]` ile **V ekseni OpenGL mantığıyla ters çevrilmişti**. DirectX / SimCity 4 S3D koordinat sisteminde `V=0` görselin üst kenarı, `V=1` alt kenarıdır (yerleşik Maxis `0x00720400` S3D'de doğrulandı).
+   - Ters V nedeniyle atlas satırları çapraz okundu: `tile` (kiremit çatı `140,48,32`) → turkuaz/camgöbeği `(74,117,132)`, `cream` (krem duvar `225,211,178`) → yeşil `(43,101,71)`, `trim` → mavi-turkuaz `(49,117,156)`, `concrete` → koyu yeşil `(46,81,43)`, `brick` → koyu kahverengi lekeler `(104,36,35)`.
+   - `scripts/graphics.py` içindeki ters V hesabı düzeltildi (`v = (y0 + ...) / ATLAS[1]`).
+3. **Yapay lot zemin dokuları:**
+   V0.1 lotları düz koyu gri ve koyu yeşil prosedürel `Turkish-Apartments-Ground.dat` dokularını kullanıyordu. V0.3.0 `04-yildiz.SC4Lot` yerleşik Maxis R$$ çim dokusunu (`0x251C2000`) ve 6 yerel Maxis prop'unu kullanır.
+4. **V0.3.0 `04-yildiz` (`bat_pipeline.py`) denetimi — BAT4Blender & Maxis uyumu:**
+   - **FSH `0x7D` BGRA:** `image.tobytes("raw", "BGRA")` doğru little-endian `A8R8G8B8` düzenindedir (Z5S gündüz ort. `RGB=(130.2, 112.7, 108.8)`, gece ort. `RGB=(57.0, 53.3, 73.4)`).
+   - **S3D `MATS` ve UV:** `flags=0xAB, alpha=4, depth=3, src=1, dst=0, thresh=0x7FFF, wrap=(3,3), filt=(0,0)` — Maxis `SimCity_1.dat` (`0x00720400`, `0x006F0400`) ile bayt düzeyinde birebir aynı. `minY → V≈0.84`, `maxY → V≈0.28` yönü Maxis ile uyumludur.
+   - **Yedekleme ve Kurulum:** Eski V0.1 `Plugins/KaraProduction/TurkishApartments` (53 dosya) `Backups/TurkishApartments-v0.1-20261226-2310` altına yedeklendi. Yalnızca `04-yildiz` (`.SC4Model`, `.SC4Desc`, `.SC4Lot`) V0.3.0 ile güncellendi ve manifest hash'leri yenilendi.
+   - **Doğrulama:** `verify.py` (Steam 1.1.641.0 + aktif `Plugins`: NAM, `zzz_SC4-Advanced-Roads`, `TurkishLandmarks`) → **15 model (34 S3D görünümü), 18 growable bina, 18 lot, 152 kaynak; sıfır TGI çakışması.**
+   - **Kalan V0.1 binalar:** Diğer 14 apartman (`01-cinar`..`15-nergis`, `04-yildiz` hariç) henüz V0.3.0'a geçirilmediği için kullanıcı `04-yildiz` oyun içi onayı verene kadar eski V0.1 dosyalarını taşımaya devam eder.
+
+---
+
 # Turkish Apartments V0.3.0 · Yıldız Native Maxis Visual Integration pilotu
 
 **Oyun içi kabul: Pending In-Game Testing.** Bu görevde SimCity 4 başlatılmadı ve orijinal oyun dosyaları değiştirilmedi.
