@@ -40,59 +40,75 @@ def setup():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 10
+    scene.cycles.samples = 24
     scene.cycles.use_denoising = True
-    scene.cycles.adaptive_threshold = .055
-    scene.cycles.max_bounces = 5
-    scene.cycles.diffuse_bounces = 2
+    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    scene.cycles.adaptive_threshold = .025
+    scene.cycles.max_bounces = 6
+    scene.cycles.diffuse_bounces = 3
     scene.cycles.glossy_bounces = 2
-    scene.render.threads_mode = "FIXED"
-    scene.render.threads = 1
+    scene.cycles.pixel_filter_type = "BLACKMAN_HARRIS"
+    scene.cycles.filter_width = 1.25
+    scene.render.threads_mode = "AUTO"
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.resolution_percentage = 100
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
+    # Match BAT4Blender's calibrated Filmic / None / exposure 0.0 pipeline.
+    scene.view_settings.view_transform = "Filmic"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+    scene.view_settings.gamma = 1.0
     world = bpy.data.worlds.new("Diffuse sky fill")
     world.use_nodes = True
     scene.world = world
     world_shader = world.node_tree.nodes.get("Background")
     camera = bpy.data.objects.new("SC4 orthographic camera", bpy.data.cameras.new("SC4 orthographic"))
     camera.data.type = "ORTHO"
+    camera.data.clip_end = 10000
     scene.collection.objects.link(camera)
     scene.camera = camera
     sun = bpy.data.objects.new("SC4 directional key", bpy.data.lights.new("SC4 sun", "SUN"))
-    sun.data.angle = radians(4.5)
+    # Sharper solar disc for crisp native Maxis facade/balcony shadow definition.
+    sun.data.angle = radians(1.2)
     scene.collection.objects.link(sun)
     fixtures = []
     for name, xyz, max_power in (
-        ("Door porch", (.40,-9.60,3.51), 70),
-        ("Open balcony fixture", (4.50,-9.38,10.77), 31),
-        ("Stairwell landing fixture", (.40,-8.31,7.52), 21),
+        ("Door porch", (.40,-9.60,3.51), 85),
+        ("Open balcony fixture", (4.50,-9.38,10.77), 38),
+        ("Stairwell landing fixture", (.40,-8.31,7.52), 26),
     ):
         lamp = bpy.data.objects.new(name, bpy.data.lights.new(name, "POINT"))
         scene.collection.objects.link(lamp)
         lamp.location = xyz
-        lamp.data.color = (1,.59,.28)
-        lamp.data.shadow_soft_size = .19
+        lamp.data.color = (1,.66,.34)
+        lamp.data.shadow_soft_size = .16
         fixtures.append((lamp, max_power))
     return scene, camera, sun, world_shader, fixtures
 
 
 def lighting(rotation, night, sun, sky, fixtures, emitters):
-    # The key stays screen-left as each BAT rotation changes.
-    azimuth = radians(-137 + rotation*90)
-    direction = Vector((cos(azimuth), sin(azimuth), 1.07))
-    sun.rotation_euler = (-direction).to_track_quat("-Z","Y").to_euler()
-    sun.data.energy = .32 if night else 2.28
-    sun.data.color = (.59,.66,1) if night else (1,.93,.83)
-    sky.inputs["Color"].default_value = (.23,.28,.49,1) if night else (.63,.74,.91,1)
-    sky.inputs["Strength"].default_value = .38 if night else .56
+    # Match BAT4Max/BAT4Blender sun orientation (-474, -352, 575) rotated per camera view.
+    base_dir = Vector((-474.0, -352.0, 575.0)).normalized()
+    angle = radians(rotation * 90)
+    ca, sa = cos(angle), sin(angle)
+    direction = Vector((
+        base_dir.x * ca - base_dir.y * sa,
+        base_dir.x * sa + base_dir.y * ca,
+        base_dir.z,
+    ))
+    sun.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
+    # Calibrated against 11 native Maxis residential apartments:
+    # neutral-warm crisp sunlit key vs cool sky-blue shadow fill (day),
+    # and authentic cool blue-violet MaxisNite twilight (night).
+    sun.data.energy = .52 if night else 5.40
+    sun.data.color = (.34, .44, .95) if night else (1.0, .97, .91)
+    sky.inputs["Color"].default_value = (.13, .18, .48, 1.0) if night else (.35, .49, .88, 1.0)
+    sky.inputs["Strength"].default_value = .52 if night else .32
     for lamp, power in fixtures:
         lamp.data.energy = power if night else 0
     for shader, strength in emitters:
-        shader.inputs["Emission Strength"].default_value = strength if night else 0
+        shader.inputs["Emission Strength"].default_value = strength * 2.1 if night else 0
 
 
 def position(scene, camera, axes, framing, supersampling):

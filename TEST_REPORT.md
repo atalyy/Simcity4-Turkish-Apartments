@@ -1,4 +1,37 @@
-# Turkish Apartments V0.2.1 · Yıldız pilotu
+# Turkish Apartments V0.3.0 · Yıldız Native Maxis Visual Integration pilotu
+
+**Oyun içi kabul: Pending In-Game Testing.** Bu görevde SimCity 4 başlatılmadı ve orijinal oyun dosyaları değiştirilmedi.
+
+## 11 Orijinal Maxis Apartman Ölçümü (Salt Okunur)
+
+Steam SimCity 4 Deluxe 1.1.641.0 (`SimCity_1.dat` ve `SimCity_5.dat`) içinden orta yoğunlukta 11 orijinal Maxis konut apartmanı/sıra ev (`R$$`/`R$$$`, Z5 güney, grup `0x1ABE787D`) analiz edildi:
+
+| Metrik | 11 Maxis Apartman (Ortalama) | Maxis Aralık | Yıldız V0.2.1 | Yıldız V0.3.0 |
+| --- | ---: | --- | ---: | ---: |
+| Ortalama parlaklık (`lum`) | 120,4 | 91,2 – 174,6 | 112,1 | **116,0** |
+| Doygunluk (`sat`) | 0,210 | 0,122 – 0,299 | 0,295 | **0,254** |
+| Renk sıcaklığı (`R/B`) | 1,09 | 0,91 – 1,30 | 1,42 | **1,20** |
+| Açık ton (`p90`) | 191,9 | 122,8 – 243,9 | 160,6 | **174,5** |
+| Dinamik aralık (`p90/p10`) | 3,94 | 2,27 – 5,67 | 2,09 | **2,45** |
+
+Maxis karşılaştırma görselleri public repoya yüklenmedi; yalnızca yerel test klasöründe tutuldu.
+
+## V0.3.0 Değişiklikleri
+
+- **BAT4Blender kalibrasyonu**: `AgX` yerine `Filmic / None / exposure 0.0`, `BAT4Max/BAT4Blender` güneş yönü `(-474, -352, 575)`, daha keskin güneş diski (`1,2°`), serin gök dolgusu (`0.35, 0.49, 0.88`), `BLACKMAN_HARRIS` (`1,25`) filtresi ve `24` örnekleme. (BAT4Blender GPL-3.0 olduğu için kaynak kodu veya `.blend` varlığı kopyalanmadı.)
+- **Malzeme ve gece dengesi**: Daha nötr sıva, daha az doygun kiremit çatı, koyu serin cam yansımaları ve mavi-mor `MaxisNite` alacakaranlık ortamı.
+- **Lot entegrasyonu**: Avlu zemini, çit, araç, çöp kutusu ve yapay çalılar bina sprite'ından çıkarıldı (`LOD_BOXES` sıkılaştırıldı). Lot üzerinde `0x251C2000` Maxis çimi ile 6 yerleşik Maxis prop (`0x29150000`, `0x2AC20000`, `0x1EE10000`, `0x1EDE0000`, `0x1DFC0000`) kullanıldı.
+- **Alfa temizliği**: `defringe_alpha` ile yarı saydam kenarlardaki koyu haleler giderildi.
+
+## Doğrulama
+
+- `verify.py` (salt okunur Steam 1.1.641.0 karşılaştırması): **1 model (20 S3D görünümü, gündüz + MaxisNite FSH), 1 growable bina, 1 lot, 63 kaynak — sıfır TGI çakışması.**
+- Tüm eski kimlikler korundu (`0xD25A9404/0x00030000`, `0xD25A9040`, `0xD25A9041`, `0xD25A9042`).
+- Diğer 14 apartman kullanıcı oyun içi onayı verilene kadar değiştirilmedi.
+
+---
+
+# Turkish Apartments V0.2.1 · Yıldız pilotu (Arşiv)
 
 **Oyun içi kabul: Pending In-Game Testing.** Karşılaştırma, Steam 1.1.641.0 kurulumundan salt okunur alınan model ve lot referanslarıyla yürütüldü. Tam doğrulama oyun içindeki büyüme, görünüm, gölge, gece geçişi ve eski şehir kaydından yeniden yüklemeyi kapsar.
 

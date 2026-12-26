@@ -75,30 +75,31 @@ class Architecture:
         self.groups = {}
         self.emitters = []
         self.mats = {
-            "plaster": finish("Ivory sand-textured plaster", "c4b598", "e2d1b3", 1.35, weather=wear*.57),
-            "bay": finish("Muted ochre aggregate on balcony piers", "aa8869", "c3a585", 2, weather=wear*.68),
-            "base": finish("Ochre-grey stone ashlar", "625f55", "a39d88", 7, bump=.18),
-            "concrete": finish("Weathered cast concrete", "929085", "c9c5b0", 6, weather=wear*.65),
-            "paving": finish("Entrance terrazzo", "78756c", "a5a292", 23, bump=.16),
-            "pavers": finish("Grey interlock", "a3a08f", "c1bdab", 14, bump=.14),
-            "metal": finish("Dark painted iron", "434443", roughness=.48, metallic=.25),
-            "pipe": finish("Patinated zinc", "747571", "a5a298", 5, roughness=.46, metallic=.35),
-            "ivory": finish("Aged cream joinery", "dcd5bc", roughness=.42),
-            "wood": finish("Varnished walnut doors", "544033", "885e40", 12, roughness=.52),
-            "gravel": finish("Gravel parking", "777871", "a49f90", 13, bump=.19),
-            "soil": finish("Mulch and groundcover", "4e4a34", "73674c", 11, bump=.22),
-            "ac": finish("Enamel condenser casing", "b7b9ad", "deddd2", 9),
-            "leaf": finish("Privet leaves", "3e4b2d", "7e8849", 5, bump=.13),
-            "brick": finish("Chimney clay", "78574a", "aa755a", 8, weather=wear*.55),
+            # Neutralized, lower-saturation palette calibrated to native Maxis SC4 apartments.
+            "plaster": finish("Ivory sand-textured plaster", "bdb4a4", "e2dac9", 1.35, roughness=.86, weather=wear*.34),
+            "bay": finish("Muted taupe aggregate on balcony piers", "937c68", "b09882", 2, roughness=.88, weather=wear*.42),
+            "base": finish("Neutral stone ashlar", "56554e", "8d8b7d", 7, roughness=.86, bump=.14),
+            "concrete": finish("Weathered cast concrete", "86857d", "b8b5a6", 6, roughness=.88, weather=wear*.40),
+            "paving": finish("Entrance terrazzo", "6e6c66", "9a978c", 23, roughness=.84, bump=.12),
+            "pavers": finish("Grey interlock", "949288", "b3b0a4", 14, roughness=.88, bump=.12),
+            "metal": finish("Dark painted iron", "36383a", roughness=.55, metallic=.15),
+            "pipe": finish("Patinated zinc", "686b6e", "949799", 5, roughness=.56, metallic=.20),
+            "ivory": finish("Aged cream joinery", "d6d2c5", roughness=.62),
+            "wood": finish("Varnished walnut doors", "4a3a2f", "73523d", 12, roughness=.66),
+            "gravel": finish("Gravel parking", "70716c", "96938a", 13, roughness=.92, bump=.16),
+            "soil": finish("Mulch and groundcover", "464334", "665d49", 11, roughness=.95, bump=.18),
+            "ac": finish("Enamel condenser casing", "b0b3ab", "d2d3cb", 9, roughness=.68),
+            "leaf": finish("Privet leaves", "3b492c", "6e7a44", 5, roughness=.82, bump=.11),
+            "brick": finish("Chimney clay", "6c4e43", "946652", 8, roughness=.88, weather=wear*.38),
         }
-        for i, (a, b) in enumerate((("92523f","af674f"), ("884a38","a6624a"),
-                                    ("9b5842","b87357"), ("824c39","a66349"))):
-            self.mats[f"clay{i}"] = finish(f"Terracotta batch {i+1}", a, b, 7, weather=wear*.45)
-        for i, (a, b) in enumerate((("343d41","58625b"), ("666862","94918a"),
-                                    ("41464b","727c78"), ("756a59","aba394"))):
-            self.mats[f"glass{i}"] = finish(f"Glazing with interior backing {i+1}", a, b, 1.1, .24 + .07*i, .0)
-        for name, color in (("car","667273"), ("lights","cebf9c"), ("tail","903f33")):
-            self.mats[name] = finish(name.title(), color, roughness=.36)
+        for i, (a, b) in enumerate((("7e4c3b","9c624d"), ("734435","915945"),
+                                    ("85503e","a36752"), ("6d4133","8c5744"))):
+            self.mats[f"clay{i}"] = finish(f"Terracotta batch {i+1}", a, b, 7, roughness=.86, weather=wear*.32)
+        for i, (a, b) in enumerate((("1c232a","323e48"), ("2c3238","4c5258"),
+                                    ("202830","3b464f"), ("343230","5a554e"))):
+            self.mats[f"glass{i}"] = finish(f"Glazing with interior backing {i+1}", a, b, 1.1, .34 + .05*i, .0)
+        for name, color in (("car","5c686b"), ("lights","cebf9c"), ("tail","8a3b30")):
+            self.mats[name] = finish(name.title(), color, roughness=.46)
 
     def mesh(self, name, mat, vertices, faces, collection="Building"):
         verts, polygons = self.groups.setdefault((collection, name, mat), ([], []))
@@ -407,7 +408,7 @@ class Architecture:
             obj.scale.z = Z_SCALE
 
 
-def build(condition):
+def build(condition, include_yard=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
@@ -417,6 +418,7 @@ def build(condition):
     model = Architecture(WEATHER[condition])
     model.facades()
     model.roof()
-    model.yard()
+    if include_yard:
+        model.yard()
     model.link()
     return model.emitters

@@ -33,7 +33,7 @@ def release(root, output, game, active):
     files = assets | documents | previews | installer
     folder = root / "releases"
     folder.mkdir(exist_ok=True)
-    name = "SC4-Turkish-Apartments-v0.2.1-pilot.zip"
+    name = "SC4-Turkish-Apartments-v0.3.0-pilot.zip"
     staged = folder / (name + ".part")
     with ZipFile(staged, "w", ZIP_DEFLATED, compresslevel=3) as archive:
         for artifact, file in sorted(files.items()):

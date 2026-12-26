@@ -118,9 +118,15 @@ def lot_properties(design, limits, family, commercial):
             layout[0x88EDC901 + n] = (UINT32, (2, 0, 0, left + LOT_TILE//2, 0,
                 top + LOT_TILE//2, left, top, left+LOT_TILE, top+LOT_TILE, 0, 0xC45A0020+n, terrain))
     if design.slug == YILDIZ and not commercial:
-        for n, (px,py,prop) in enumerate((
-            (-10.80,-11.76,0x29150000),  # Maxis cherry tree
-            (11.52,5.88,0x2AC20000),    # Maxis small street tree
+        # Native Maxis props referenced only by IID (all verified in SimCity_1.dat).
+        # The building sprite itself contains zero baked yard/fence/car geometry.
+        for n, (px, py, prop) in enumerate((
+            (-11.20, -11.60, 0x29150000),  # Maxis cherry tree
+            (11.60, 6.20, 0x2AC20000),     # Maxis small street tree
+            (-6.20, -12.60, 0x1EE10000),   # Maxis sphere bush
+            (-4.20, -12.60, 0x1EDE0000),   # Maxis halfbush
+            (4.80, -12.60, 0x1EE10000),    # Maxis sphere bush
+            (10.80, -12.80, 0x1DFC0000),   # Maxis residential lamppost
         )):
             cx, cz = x + axis(px), z - axis(py)
             r = axis(1)

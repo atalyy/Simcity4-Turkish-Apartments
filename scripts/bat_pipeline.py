@@ -137,6 +137,33 @@ def bat_s3d(groups):
     return chunk(b"3DMD",b"".join(sections))
 
 
+def defringe_alpha(rgba):
+    """Bleed opaque RGB outward into semi-transparent edge pixels to eliminate dark halos."""
+    w, h = rgba.size
+    px = rgba.load()
+    src = rgba.copy().load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = src[x, y]
+            if a == 0 or a >= 250:
+                continue
+            sr = sg = sb = cnt = 0
+            for dy in (-1, 0, 1):
+                ny = y + dy
+                if ny < 0 or ny >= h:
+                    continue
+                for dx in (-1, 0, 1):
+                    nx = x + dx
+                    if nx < 0 or nx >= w:
+                        continue
+                    nr, ng, nb, na = src[nx, ny]
+                    if na >= 180:
+                        sr += nr; sg += ng; sb += nb; cnt += 1
+            if cnt:
+                px[x, y] = (sr // cnt, sg // cnt, sb // cnt, a)
+    return rgba
+
+
 def sprite(path, size):
     with Image.open(path) as image:
         if image.mode != "RGBA" or image.width*size[1] != image.height*size[0]:
@@ -144,8 +171,9 @@ def sprite(path, size):
         rgba = image.resize(size,Image.Resampling.LANCZOS)
     if rgba.getchannel("A").getbbox() is None:
         raise ValueError(f"Empty BAT render: {path}")
+    rgba = defringe_alpha(rgba)
     clean = Image.new("RGBA",size)
-    clean.paste(rgba,mask=rgba.getchannel("A").point(lambda a: 255 if a else 0))
+    clean.paste(rgba,mask=rgba.getchannel("A").point(lambda a: 255 if a >= 16 else 0))
     return clean
 
 
@@ -211,7 +239,7 @@ def previews(folder, output, images):
     output.mkdir(parents=True,exist_ok=True)
     day,night = images["Z5S"]
     old = sprite(folder/"before-Z5S-Day.png",day.size)
-    columns = (("V0.1 • Day",old,"#a1a58c"),("V0.2.1 • Day",day,"#a1a58c"),("V0.2.1 • MaxisNite",night,"#53566c"))
+    columns = (("V0.1 • Day",old,"#a1a58c"),("V0.3.0 • Day",day,"#a1a58c"),("V0.3.0 • MaxisNite",night,"#53566c"))
     w,h = day.width+26,day.height+26
     panel = Image.new("RGB",(3*w,h+34),"#262c29")
     pen = ImageDraw.Draw(panel)
