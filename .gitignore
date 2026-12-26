@@ -3,6 +3,8 @@
 !/plugins/.gitkeep
 /releases/*
 !/releases/.gitkeep
+!/releases/SC4-Turkish-Apartments-v0.2.0-pilot.zip
+!/releases/SC4-Turkish-Apartments-v0.2.0-pilot.zip.sha256
 *.blend1
 __pycache__/
 *.pyc

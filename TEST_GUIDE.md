@@ -1,5 +1,16 @@
 # SC4 Turkish Apartments · Türkçe manuel test
 
+## V0.2 Yıldız pilotu
+
+**Pending In-Game Testing.** Testleri ayrı bir şehir kopyasında yapın.
+
+1. V0.1 kurulu ve Yıldız’ın büyüdüğü eski bir şehir kaydının kopyasını V0.2 tam paketiyle açın. Aynı parselde Yıldız’ın Türkçe adını, gelir ve nüfus değerini doğrulayın.
+2. Orta yoğunluklu 2×2 konut alanında orta gelir talebi ve 4. aşama büyüme koşulları sağlayın. Yeni bir Yıldız lotu büyüdüğünde girişin yol tarafına baktığını, çimin ve iki yerleşik ağacın göründüğünü kontrol edin.
+3. Dört yönde beş yakınlaştırmada çatı, saçak, avlu, bitişik bina gölgeleri ve kenar alfasını gözden geçirin. Gündüzde Maxis komşularıyla renk ve ölçek, gece geçişinde sıcak pencere ışıkları ve kapalı daireler karşılaştırılmalı.
+4. Şehri kaydedip yeniden yükleyin ve sorgu, görüntü ve lot yönünü tekrar kontrol edin.
+
+## V0.1 koleksiyon testi
+
 Oyunu yalnızca kendiniz test etmek istediğinizde açın. Ayrı bir test bölgesi ve yeni bir şehir kullanın. Önce kesinlikle ayırmak istediğiniz şehirleri yedekleyin. Çalışan eklentileri değiştirmeden **KaraProduction/TurkishApartments** altında dosyaları kontrol edin.
 
 1. Yeni test şehrinde düz 1×2 ve 2×2, daha sonra 2×3, 3×2 ve 3×3 bloklar hazırlayın. En az bir lot kenarına yol bağlayın. Elektrik ve su hizmeti ile yeterli iş alanı sağlayın. Orta yoğunlukta düşük/orta gelir için talep oluşmasını bekleyin.

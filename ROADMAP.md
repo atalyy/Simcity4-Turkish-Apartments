@@ -1,10 +1,8 @@
 # Yol haritası
 
-| Sürüm | Kapsam | Durum |
-|---|---|---|
-| 0.1 pilot | Çınar Apartmanı, Blender kaynak dosyası ve tek growable lot | İkili paket, referans ve kurulum doğrulaması |
-| 0.1 deneysel | 15 özgün bina, 15 konut ve 3 ticari lot | Oyun içi kabul **Pending In-Game Testing** |
-| 0.2 | Gerçek çalışma saati aydınlatması, farklı gece modelleri, daha ayrıntılı cephe ve optimizasyon | Açık |
-| 0.3 | Daha fazla lot sınırı, büyüme ve kapasite ayarı, test şehirleri | Açık |
-
-Tam kabul için büyüme, görsel doğruluk ve kayıt sonrası durum her bina grubunda oyun içinde görülmelidir.
+| Adım | Kapsam | Durum |
+| --- | --- | --- |
+| V0.1 deneysel | 15 özgün bina, 15 konut ve 3 ticari lot | Kaynaklar ve paket arşivlendi |
+| V0.2 Yıldız pilotu | Cephe, çevre düzeni, dört yön × beş yakınlaştırma, gündüz ve MaxisNite | Statik paket ve referans denetimi |
+| Yıldız görsel kabulü | Maxis komşularıyla karşılaştırma, büyüme, gölge, gece ve V0.1 şehir kaydından geçiş | **Pending In-Game Testing** |
+| Sonraki mevcut apartmanlar | Pilot kabulünden sonra her bina için özgün mimari, malzeme ve lot düzeni | Yıldız kabulünü bekliyor |

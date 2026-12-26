@@ -1,34 +1,26 @@
 # SC4 Turkish Apartments
 
-**Kara Production** · **V0.1 Experimental** · SimCity 4 Deluxe (Windows / Steam 1.1.641.0)
+**Kara Production · V0.2 Yıldız pilotu · SimCity 4 Deluxe 1.1.641.0**
 
-Türkiye'nin mahalle apartmanlarından esinlenen 15 özgün Blender modeli. Pakette 15 büyüyebilir konut lotu ve altı dükkânlı üç model için ayrıca 3 büyüyebilir ticari lot var. Konut ve ticaret sürümleri aynı modeli kullanır ve farklı bölgeleme ister. Konut seçkisi düşük ve orta gelir, orta ve seçili yüksek yoğunluk seçenekleri içerir. Lot boyutları 1×2, 2×2, 2×3, 3×2 ve 3×3’tür.
+Yıldız Apartmanı, 1990’lardan esinlenen beş katlı, krem sıvalı ve kiremit çatılı bir konut. V0.2 paketi Yıldız’ın yeni BAT modelini, 14 adet V0.1 apartmanını ve toplam 18 büyüyebilir lotu içerir. Yıldız 2×2 karede, orta gelir ve orta yoğunlukta, 4. aşamada büyür. Oyun içi kabul **Pending In-Game Testing**.
 
-**English.** Fifteen original Turkish apartment buildings, ranging from the 1980s to 2000s, with neighbourhood, garden, and shopfront designs. The pack includes fifteen growable residential lots and three separate commercial-service versions. The experiment builds and installs native SC4 packages. Placement, growth, and lighting in the running game are **Pending In-Game Testing**.
+![Yıldız Apartmanı, aynı ölçek ve açıyla V0.1, V0.2 gündüz ve V0.2 gece](assets/previews/04-yildiz-before-after.png)
 
-![Original Turkish apartment collection](assets/previews/gallery.png)
+[Dört yönde beş oyun yakınlaştırması, gündüz](assets/previews/04-yildiz-native-zooms.png) · [Gece](assets/previews/04-yildiz-night-zooms.png) · [Üç bakım düzeyi](assets/previews/04-yildiz-facade-conditions.png) · [V0.1 model arşivi](assets/previews/gallery.png) · [Teknik ve görsel kontrol](TEST_REPORT.md)
 
-[Çınar gündüz ve gece çalışması](assets/previews/01-cinar.png) · [Dört kamera yönü ve beş ölçekte Çınar](assets/previews/01-cinar-camera-grid.png)
+## Kurulum
 
-## Kurulum / Installation
+[V0.2 pilot paketini indirin](releases/SC4-Turkish-Apartments-v0.2.0-pilot.zip). Oyun kapalıyken arşivi açın. Python 3.12 ile ZIP içindeki `install.ps1 -PackageDirectory .\Plugins` komutu tam paketi kurar ve varsa V0.1 manifestini günceller. `-ScanOnly` seçeneği paket ve kaynak kontrolünü yapar. El ile kurulumda arşivdeki `Plugins/KaraProduction/TurkishApartments` klasörünü Belgeler altındaki `SimCity 4/Plugins/KaraProduction` konumuna yerleştirin.
 
-GitHub Releases ZIP içindeki `Plugins/KaraProduction/TurkishApartments` klasörünü Windows Belgeler içindeki `SimCity 4/Plugins/KaraProduction` altına kopyalayın. İngilizce Windows'ta Documents, OneDrive yönlendirmeli kurulumda Windows'un gösterdiği Belgeler yolunu kullanın. Yayın paketi hazır SC4Model, SC4Desc, SC4Lot ve DAT dosyalarını içerir. Oyun modunun üçüncü taraf bağımlılığı yoktur.
+## Kaynaktan üretim
 
-Python 3.12 kuruluysa, ZIP'i çıkardığınız klasörde `.\install.ps1` komutu otomatik kurulum yapar. Paketleri bu şekilde kurduysanız `.\uninstall.ps1` ile kaldırabilirsiniz.
-
-Copy the release archive's `TurkishApartments` folder into `Documents/SimCity 4/Plugins/KaraProduction` while the game is closed. Use medium-density Residential zoning for most homes. The marked L6/high-rise designs use high density. Use medium or high Commercial zoning for service variants. The normal stock demand, tileset, road, power and water requirements apply. Keep all package files together.
-
-## Geliştirici kurulumu / Source build
-
-Windows PowerShell, Blender 4.3+ ve Pillow ile Python 3.12.
+Blender 4.3+, Python 3.12 ve Pillow gerekir. Aşağıdaki komut sadece Yıldız’ın üç oyun dosyasını üretir ve salt okunur doğrular. Tam paket üretmek için `-Building` seçimini kaldırın. V0.1 kurulumunu güncellemek için tam ZIP’i kullanın. Manifestli kurucu, kurulum klasörünü verilen paketin tüm dosyalarıyla değiştirir.
 
 ```powershell
 py -3.12 -m pip install -r requirements.txt
-.\build.ps1 -Blender 'C:\Blender\blender.exe'
-.\install.ps1 -ScanOnly
-.\install.ps1
+.\build.ps1 -Building 04-yildiz -OutputDirectory .\local\pilot
 ```
 
-Sadece pilot için `.\build.ps1 -Building 01-cinar -OutputDirectory .\local\pilot`. `install.ps1 -PackageDirectory <paket>` ile farklı derleme seçilebilir. Kaynak kurulumundan kaldırma önizlemesi `.\uninstall.ps1 -WhatIf`. Kurulum otomasyonu kendi manifestindeki dosyaları yönetir. ZIP’ten el ile yüklenen dosyalar aynı klasörden elle kaldırılır. Şehirde kullanılmış binaları paketi kaldırmadan önce yıkın veya o şehrin yedeğini geri yükleyin.
+[Düzenlenebilir Blender kaynağı](assets/models/04-yildiz-bat.blend) · [Üretim hattı](docs/PIPELINE.md) · [Yol haritası](ROADMAP.md)
 
-[Export ve oyun kaynakları](docs/PIPELINE.md) · [Türkçe manuel test](TEST_GUIDE.md) · [Statik sonuçlar](TEST_REPORT.md) · [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.md)
+**English.** V0.2 replaces Yıldız with a five-storey 1990s apartment rendered as a classic BAT. The full ZIP includes the other 14 V0.1 buildings and all 18 growable lots. The comparison uses the same camera and pixel scale for V0.1 and V0.2. **Pending In-Game Testing.**

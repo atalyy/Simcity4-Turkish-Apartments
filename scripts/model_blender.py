@@ -292,7 +292,10 @@ if __name__ == "__main__":
     selection = cli.add_mutually_exclusive_group(required=True)
     selection.add_argument("--building", action="append")
     selection.add_argument("--all", action="store_true")
+    cli.add_argument("--skip-bat", action="store_true")
     opts = cli.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
     database = {design.slug: design for design in DESIGNS}
     for slug in database if opts.all else opts.building:
+        if opts.skip_bat and slug == "04-yildiz":
+            continue
         export(opts.root.resolve(), database[slug])

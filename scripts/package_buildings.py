@@ -4,16 +4,20 @@ import json
 from math import ceil
 from pathlib import Path
 from struct import pack
+from tempfile import TemporaryDirectory
 import unicodedata
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
+from bat_lod import LOD_MAX, LOD_MIN
+from bat_pipeline import build_model, previews
 from catalog import DESIGNS
 from dbpf import write_package
 from exemplar import COHORT, EXEMPLAR, FLOAT32, SINT32, SINT64, STRING, UINT8, UINT32, encode
-from graphics import atlas, design_preview, font, fsh, ground, model, render
+from graphics import atlas, design_preview, fsh, ground, model, render
 from ids import (ASSET_IID, ATLAS_IID, CS_GROUP, FSH, LOT_GROUP, LOT_TILE, LTEXT,
-                 MODEL_IID, MODEL_NAMESPACE, RES_GROUP, S3D, TERRAIN_GROUP, TERRAIN_IID)
+                 MODEL_IID, MODEL_NAMESPACE, RES_GROUP, RKT0, RKT1, S3D, TERRAIN_GROUP, TERRAIN_IID,
+                 YILDIZ)
 
 LOT_COHORT = (COHORT, LOT_GROUP, 0x6A11C2DB)
 
@@ -41,7 +45,7 @@ def dimensions(triangles):
     return (xmin, ymin, zmin), (xmax, ymax, zmax)
 
 
-def building_properties(design, extent, group, name_id, family, commercial):
+def building_properties(design, extent, group, name_id, family, commercial, model_key=RKT0):
     wealth = 1 if commercial else design.wealth
     residents = design.residents
     workers = 6 + len(design.shops) * 6 + ceil(design.width / 4)
@@ -60,7 +64,7 @@ def building_properties(design, extent, group, name_id, family, commercial):
         0x00000020: (STRING, "KP " + name),
         0x099AFACD: (SINT64, cost),
         0x27812810: (FLOAT32, extent),
-        0x27812820: (UINT32, (S3D, group, MODEL_IID)),
+        model_key: (UINT32, (S3D, group, MODEL_IID)),
         0x27812832: (UINT8, wealth),
         0x27812833: (UINT8, 2 if commercial else 1),
         0x27812834: (UINT32, capacity),
@@ -109,29 +113,31 @@ def lot_properties(design, limits, family, commercial):
             left, top = col * LOT_TILE, row * LOT_TILE
             yard = design.style == "Garden" or (not commercial and row == 0)
             terrain = TERRAIN_IID + (0x10 if yard else 0)
+            if design.slug == YILDIZ and not commercial:
+                terrain = 0x251C2000  # Maxis R$$ residential base; all five levels are in SimCity_2.dat.
             layout[0x88EDC901 + n] = (UINT32, (2, 0, 0, left + LOT_TILE//2, 0,
                 top + LOT_TILE//2, left, top, left+LOT_TILE, top+LOT_TILE, 0, 0xC45A0020+n, terrain))
+    if design.slug == YILDIZ and not commercial:
+        for n, (px,py,prop) in enumerate((
+            (-10.80,-11.76,0x29150000),  # Maxis cherry tree
+            (11.52,5.88,0x2AC20000),    # Maxis small street tree
+        )):
+            cx, cz = x + axis(px), z - axis(py)
+            r = axis(1)
+            layout[0x88EDC901 + width*depth+n] = (UINT32, (
+                1, 0, 0, cx, 0, cz, cx-r, cz-r, cx+r, cz+r, 0, 0xC45A0030+n, prop))
     return layout
 
 
-def build_one(root, output, design, shared_atlas):
-    mesh_file = root / "local" / (design.slug + ".mesh.json")
-    data = json.loads(mesh_file.read_text(encoding="utf-8"))
-    limits = dimensions(data)
+def write_exemplars(output, design, limits, model_key):
     extent = (limits[1][0] - limits[0][0], limits[1][2] - limits[0][2], limits[1][1] - limits[0][1])
-    group, _, _, _ = identities(design)
     name = design.slug
-    write_package(output / (name + ".SC4Model"), {
-        (S3D, group, MODEL_IID): model(data, ATLAS_IID),
-        (FSH, group, ATLAS_IID): shared_atlas,
-    })
-    design_preview(data, design, root / "assets/previews" / (name + ".png"))
     for commercial in (False, True) if design.shops else (False,):
         group, building_id, lot_id, name_id = identities(design, commercial)
         building_group = CS_GROUP if commercial else RES_GROUP
         parent = (COHORT, building_group, 3 if commercial or design.wealth == 2 else 2)
         target = name + ("-ticari" if commercial else "")
-        descriptor = building_properties(design, extent, group, name_id, building_id, commercial)
+        descriptor = building_properties(design, extent, group, name_id, building_id, commercial, model_key)
         visible_name = design.name + (" - Ticari" if commercial else "")
         write_package(output / (target + ".SC4Desc"), {
             (EXEMPLAR, building_group, building_id): encode(descriptor, parent),
@@ -140,12 +146,41 @@ def build_one(root, output, design, shared_atlas):
         write_package(output / (target + ".SC4Lot"), {
             (EXEMPLAR, LOT_GROUP, lot_id): encode(lot_properties(design, limits, building_id, commercial), LOT_COHORT),
         })
+
+
+def build_one(root, output, design, shared_atlas):
+    mesh_file = root / "local" / (design.slug + ".mesh.json")
+    data = json.loads(mesh_file.read_text(encoding="utf-8"))
+    group, _, _, _ = identities(design)
+    name = design.slug
+    write_package(output / (name + ".SC4Model"), {
+        (S3D, group, MODEL_IID): model(data, ATLAS_IID),
+        (FSH, group, ATLAS_IID): shared_atlas,
+    })
+    design_preview(data, design, root / "assets/previews" / (name + ".png"))
+    write_exemplars(output, design, dimensions(data), RKT0)
     print(f"{design.slug}: SC4Model, SC4Desc, SC4Lot · {len(data)} Blender triangles")
     return data
 
 
-def package(root, output, designs):
+def package(root, output, designs, bat_frames=None):
     output.mkdir(parents=True, exist_ok=True)
+    if any(design.slug == YILDIZ for design in designs):
+        if bat_frames is None:
+            raise ValueError("Yıldız needs completed day and night BAT renders (--bat-frames)")
+        design = next(design for design in designs if design.slug == YILDIZ)
+        group, _, _, _ = identities(design)
+        with TemporaryDirectory(dir=output) as temporary:
+            staging = Path(temporary)
+            images = build_model(bat_frames, staging / (YILDIZ + ".SC4Model"), group)
+            write_exemplars(staging, design, (LOD_MIN, LOD_MAX), RKT1)
+            previews(bat_frames, root / "assets/previews", images)
+            for asset in staging.iterdir():
+                asset.replace(output / asset.name)
+        print(f"{YILDIZ}: 20 BAT LODs with day and MaxisNite textures, SC4Desc, SC4Lot")
+    designs = [design for design in designs if design.slug != YILDIZ]
+    if not designs:
+        return
     palette = atlas()
     palette.save(root / "assets/textures/apartment-material-atlas.png")
     shared = fsh(palette, directory=b"G354")
@@ -167,25 +202,16 @@ def package(root, output, designs):
                     view = render(triangles, direction, size=(160, 118), framing=0.44 + zoom*.14)
                     contact.paste(view, (direction*160, zoom*118))
             contact.save(root / "assets/previews/01-cinar-camera-grid.png")
-    if len(designs) > 1:
-        cover = Image.new("RGB", (3*250, ceil(len(designs)/3)*214), "#253a3c")
-        labels = ImageDraw.Draw(cover)
-        for n, design in enumerate(designs):
-            with Image.open(root / "assets/previews" / (design.slug + ".png")) as photo:
-                day = photo.crop((0,38,photo.width//2,photo.height)).resize((242,186), Image.Resampling.LANCZOS)
-            x, y = (n%3)*250+4, (n//3)*214
-            cover.paste(day, (x,y))
-            labels.text((x+6,y+190), design.name, fill="#f5ecd6", font=font(16))
-        cover.save(root / "assets/previews/gallery.png")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--bat-frames", type=Path)
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--building", action="append")
     selection.add_argument("--all", action="store_true")
     args = parser.parse_args()
     catalog = {design.slug: design for design in DESIGNS}
-    package(args.root, args.output, DESIGNS if args.all else [catalog[slug] for slug in args.building])
+    package(args.root, args.output, DESIGNS if args.all else [catalog[slug] for slug in args.building], args.bat_frames)
