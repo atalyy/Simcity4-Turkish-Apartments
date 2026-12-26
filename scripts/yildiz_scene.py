@@ -120,6 +120,8 @@ class Architecture:
             return x, -8.45+y, z
         if wall == "balcony":
             return x, -10.08+y, z
+        if wall == "oriel":
+            return x, -9.30+y, z
         if wall == "rear":
             return -x, 8.25-y, z
         if wall == "east":
@@ -182,7 +184,10 @@ class Architecture:
             if z > low+.001:
                 self.box("Spandrel below opening", "plaster", x, .21, low, w, .42, z-low, wall)
             self.box("Lintel over opening", "plaster", x, .21, z+h, w, .42, top-z-h, wall)
-            self.window(wall, x, z, w, h, entry=(wall=="front" and floor==0 and abs(x)<1))
+            if wall == "front" and floor and x < -2:
+                self.window("oriel", x, z, w, h, depth=.29)
+            else:
+                self.window(wall, x, z, w, h, entry=(wall=="front" and floor==0 and abs(x)<1))
             start = right
         self.box("Structural plaster piers", "plaster", (start+end)/2, .21, low, end-start, .42, FLOOR, wall)
 
@@ -211,27 +216,46 @@ class Architecture:
                 self.box("Geranium leaves", "leaf",x+.69,-9.87,z+.84,.48,.30,.16)
 
     def facades(self):
-        self.box("Stone foundation", "base",0,-.1,0,17.62,16.91,.39)
+        self.box("Stone foundation", "base",0,-.1,0,17.62,16.91,.42)
+        self.box("Raised entrance landing", "paving",.4,-9.74,0,2.85,2.14,.17)
+        self.box("Deep stone water table", "base",0,-.10,.12,17.66,16.97,.48)
         for floor in range(5):
             z = floor*FLOOR
-            front = [(-6.7,z+1.02,1.35,1.42),(-3.65,z+.44 if floor else .90,1.84,2.02 if floor else 1.44),
-                     (.40,z+.38 if not floor else z+1.03,1.66,2.34 if not floor else 1.37),
-                     (4.65,z+.45 if floor else .95,1.84,2.0 if floor else 1.37),(7.14,z+1.04,1.10,1.32)]
+            front = [(-6.48,z+.93,1.48,1.53),(-3.55,z+.90,2.06,1.62 if floor else 1.44),
+                     (.40,z+.38 if not floor else z+.75,1.32,2.25 if not floor else 1.86),
+                     (4.75,z+.45 if floor else .95,2.23,2.0 if floor else 1.37),(7.37,z+1.04,1.03,1.32)]
             self.wall("front",floor,front)
-            for wall, xs in (("rear",(-6.16,-2.9,2.0,6.1)), ("east",(-5.4,-1.4,3.65)),
-                             ("west",(-5.35,.6,5.5))):
-                self.wall(wall,floor,[(x,z+(.93 if j%2==0 else 1.28),1.60 if j%2==0 else 1.15,1.35 if j%2==0 else .92)
-                                      for j,x in enumerate(xs)])
+            for wall, bays in (
+                ("rear",((-6.0,1.58),(-2.95,1.74),(2.18,2.15),(6.0,1.52))),
+                ("east",((-5.3,2.16),(-1.29,1.25),(3.78,2.32),(6.13,.82))),
+                ("west",((-5.35,1.62),(-1.82,2.23),(2.48,1.04),(5.88,1.64))),
+            ):
+                self.wall(wall,floor,[(x,z+(.90 if w>1.40 else 1.24),w,1.58 if w>1.40 else 1.05)
+                                      for x,w in bays])
             self.box("Reinforced concrete floor line", "concrete",0,-.10,z+.31,17.54,16.82,.125)
-            for x in (-5.52,-1.93,2.60,6.22):
-                self.box("Front projecting frame", "bay",x,-8.49,z+.43,.23,.29,FLOOR-.12)
+            # A recessed stair tower separates the projecting western rooms from the loggias.
+            for side in (-1,1):
+                self.box("Clinker stair tower piers", "brick",.40+side*.94,-8.49,z+.39,.48,.34,FLOOR-.04)
+            self.box("Clinker stair tower sill band","brick",.40,-8.49,z+.46,1.39,.28,.26 if floor else .022)
             if floor:
-                self.balcony(-3.65,z+.25,closed=floor in (2,4))
-                self.balcony(4.50,z+.25,closed=floor==3,width=3.46)
-        self.box("Eave soffit", "concrete",0,-.10,EAVE-.17,18.62,17.95,.24)
+                for x,w in ((-7.80,1.2),(-5.0,.69),(-2.11,.78)):
+                    self.box("Projecting masonry window piers","plaster",x,-8.80,z+.43,w,1.0,2.70)
+                for x,w in ((-6.48,1.48),(-3.55,2.06)):
+                    self.box("Projecting bay sills and panels","bay",x,-8.85,z+.32,w+.08,.98,.57)
+                    self.box("Projecting bay lintels","plaster",x,-8.86,z+2.52,w+.10,.96,.60)
+                self.box("Honed band on bay","concrete",-5.04,-8.90,z+.30,6.68,1.03,.13)
+                self.balcony(4.81,z+.25,closed=floor in (2,4),width=3.92)
+                self.box("Rear service balcony slab","concrete",-2.20,8.54,z+.30,2.75,1.00,.19)
+                self.box("Rear service balcony parapet","bay",-2.20,8.99,z+.49,2.70,.13,.64)
+            for wall in ("west","east"):
+                self.box("Side corner quoins","bay",-7.92,-.065,z+.44,.43,.18,2.65,wall)
+                self.box("Side window apron band","plaster",-.22,-.052,z+.57,11.77,.18,.22,wall)
+        self.box("Eave soffit", "concrete",0,-.10,EAVE-.17,18.22,17.40,.22)
         for i in range(3):
             self.box("Entrance terrazzo steps", "paving",.40,-9.10+i*.20,0,2.46,1.31-i*.2,.13+i*.13)
-        self.box("Cantilever over entrance", "concrete",.4,-9.11,2.72,2.64,1.72,.20)
+        self.box("Cantilever over entrance", "concrete",.4,-9.37,2.72,2.95,2.38,.22)
+        for x in (-.91,1.72):
+            self.box("Porch iron support", "metal",x,-10.30,.16,.12,.12,2.59)
         self.box("Bronze address plaque", "wood",.43,-9.92,2.77,1.08,.045,.14)
         self.box("Service cabinet", "pipe",1.58,-8.55,.82,.37,.23,.53)
         self.box("Door intercom", "metal",- .79,-8.55,1.38,.16,.16,.23)
@@ -248,9 +272,9 @@ class Architecture:
 
     def roof(self):
         # Tile courses taper into each hip. Curved exposed ends keep their own silhouettes.
-        corners = [(-9.31,-9.08),(9.31,-9.08),(9.31,8.88),(-9.31,8.88)]
-        ridges = [(-3.0,-.10),(3.0,-.10),(3.0,-.10),(-3.0,-.10)]
-        rise = 2.78
+        corners = [(-9.12,-8.80),(9.12,-8.80),(9.12,8.60),(-9.12,8.60)]
+        ridges = [(-4.40,1.0),(4.05,1.0),(4.05,1.0),(-4.40,1.0)]
+        rise = 1.79
         for face, a in enumerate(corners):
             b, c, d = corners[(face+1)%4], ridges[face], ridges[(face+1)%4]
             def point(u, v, lift=0):
@@ -262,7 +286,7 @@ class Architecture:
             for course in range(courses):
                 v = course/courses
                 last = min(1,(course+1.26)/courses)
-                count = max(2,round((length*(1-v)+(6 if face%2==0 else 0)*v)/.39))
+                count = max(2,round((length*(1-v)+(8.45 if face%2==0 else 0)*v)/.39))
                 for tile in range(count):
                     start, end = tile/count,(tile+1.01)/count
                     verts = [point(start+(end-start)*i/4, v2, lift+(.024,.071,.080,.047,.027)[i])
@@ -278,14 +302,32 @@ class Architecture:
             for i in range(count):
                 self.rod("Overlapping clay hip caps",f"clay{i%3}",start.lerp(end,i/count),
                          start.lerp(end,(i+.93)/count),.112)
-        for x,y,z in ((-3.2,1.25,16.45),(3.65,-2.1,16.25)):
+        # A transverse tiled gable marks the projecting rooms on the street side.
+        left, center, right = -8.45, -5.08, -1.70
+        front, back = -9.72, -.35
+        gable_top = EAVE+1.46
+        self.mesh("Plastered street gable","bay",[(left,front,EAVE),(right,front,EAVE),(center,front,gable_top)],[(0,1,2)])
+        self.box("Gable cornice","concrete",center,front,EAVE-.10,right-left+.16,.31,.13)
+        for edge in (left,right):
+            for course in range(10):
+                t = course/10
+                t1 = min(1,(course+1.17)/10)
+                for col in range(22):
+                    y0 = front+(back-front)*col/22
+                    y1 = front+(back-front)*(col+1.015)/22
+                    coords = [(edge+(center-edge)*f,y,EAVE+(gable_top-EAVE)*f+lift)
+                              for f,y,lift in ((t,y0,.018),(t,y1,.032),(t1,y1,.062),(t1,y0,.035))]
+                    face = (0,1,2,3) if edge>center else (3,2,1,0)
+                    self.mesh("Transverse gable terracotta courses",f"clay{self.rng.randrange(3)}",coords,[face])
+            self.rod("Gable verge tile","clay3",(edge,front,EAVE),(center,front,gable_top),.095)
+        for x,y,z in ((-3.2,1.25,16.02),(3.65,-2.1,15.75)):
             self.box("Brick chimney shaft","brick",x,y,z,.68,.74,1.30)
             for i in range(6):
                 self.box("Chimney mortar beds","base",x,y,z+.18+i*.17,.685,.745,.016)
             self.box("Chimney counterflashing","pipe",x,y,z,.92,.99,.11)
             self.box("Chimney cap","concrete",x,y,z+1.29,.87,.92,.113)
             self.box("Dark pot socket","metal",x,y,z+1.40,.38,.45,.03)
-        for x,y,z in ((-6,-3.5,16.10),(5.85,2.42,16.20)):
+        for x,y,z in ((-6,-3.5,15.92),(5.85,2.42,15.82)):
             self.rod("Satellite mast","pipe",(x,y,z-.58),(x,y,z+.18),.045)
             verts = [(x,y+.075,z+.13)] + [(x+.40*cos(i*pi/8),y-.035+.075*sin(i*pi/8),z+.15+.33*sin(i*pi/8))
                                           for i in range(16)]
@@ -297,6 +339,8 @@ class Architecture:
             self.box(*args,collection="Courtyard")
         box("Driveway interlock","pavers",10.84,-10.12,0,3.69,10.35,.035)
         box("Gravel parking pocket","gravel",10.78,-3.4,0,3.60,4.0,.035)
+        box("Stone walk across the street frontage","pavers",-.18,-15.25,0,24.52,.39,.042)
+        box("Path joining entrance and parking","pavers",5.14,-10.62,0,9.66,.60,.042)
         for n in range(10):
             for col in range(5):
                 x = .40+(col-2)*.419 + (.035 if n%2 else 0)
@@ -308,6 +352,8 @@ class Architecture:
                 bx = x-w/2+.14+k*.28
                 box("Garden fence ironwork","metal",bx,-14.62,.59,.034,.045,.45)
             box("Fence rail","metal",x,-14.62,1.01,w,.076,.06)
+        for x,y,w,d in ((-5.95,-13.95,8.7,.26),(4.9,-13.96,4.9,.24),(-8.95,-12.4,.23,3.25)):
+            box("Planting edge stones","base",x,y,0,w,d,.20)
         for x in (-1.67,1.83,7.63,12.78):
             box("Gate piers","bay",x,-14.64,0,.36,.42,1.13)
             box("Gate pier caps","concrete",x,-14.64,1.128,.49,.53,.09)

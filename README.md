@@ -1,16 +1,18 @@
 # SC4 Turkish Apartments
 
-**Kara Production · V0.2 Yıldız pilotu · SimCity 4 Deluxe 1.1.641.0**
+**Kara Production · V0.2.1 Yıldız pilotu · SimCity 4 Deluxe 1.1.641.0**
 
 Yıldız Apartmanı, 1990’lardan esinlenen beş katlı, krem sıvalı ve kiremit çatılı bir konut. V0.2 paketi Yıldız’ın yeni BAT modelini, 14 adet V0.1 apartmanını ve toplam 18 büyüyebilir lotu içerir. Yıldız 2×2 karede, orta gelir ve orta yoğunlukta, 4. aşamada büyür. Oyun içi kabul **Pending In-Game Testing**.
 
-![Yıldız Apartmanı, aynı ölçek ve açıyla V0.1, V0.2 gündüz ve V0.2 gece](assets/previews/04-yildiz-before-after.png)
+![Yıldız Apartmanı ve 2×2 lotunun gündüz çalışması](assets/previews/04-yildiz-lot-study.png)
 
-[Dört yönde beş oyun yakınlaştırması, gündüz](assets/previews/04-yildiz-native-zooms.png) · [Gece](assets/previews/04-yildiz-night-zooms.png) · [Üç bakım düzeyi](assets/previews/04-yildiz-facade-conditions.png) · [V0.1 model arşivi](assets/previews/gallery.png) · [Teknik ve görsel kontrol](TEST_REPORT.md)
+[V0.2.0 ve V0.2.1 karşılaştırması](assets/previews/04-yildiz-v020-v021.png) · [V0.1 karşılaştırması](assets/previews/04-yildiz-before-after.png) · [Dört yönde beş oyun yakınlaştırması, gündüz](assets/previews/04-yildiz-native-zooms.png) · [Gece](assets/previews/04-yildiz-night-zooms.png) · [Üç bakım düzeyi](assets/previews/04-yildiz-facade-conditions.png) · [Teknik ve görsel kontrol](TEST_REPORT.md)
+
+Lot çalışmasındaki zemin ve ağaçlar Blender’da oluşturulmuş yerleşim örnekleridir. Oyun lotu bu konumlarda yerleşik Maxis çimi ve iki ağaç prop’u kullanır.
 
 ## Kurulum
 
-[V0.2 pilot paketini indirin](releases/SC4-Turkish-Apartments-v0.2.0-pilot.zip). Oyun kapalıyken arşivi açın. Python 3.12 ile ZIP içindeki `install.ps1 -PackageDirectory .\Plugins` komutu tam paketi kurar ve varsa V0.1 manifestini günceller. `-ScanOnly` seçeneği paket ve kaynak kontrolünü yapar. El ile kurulumda arşivdeki `Plugins/KaraProduction/TurkishApartments` klasörünü Belgeler altındaki `SimCity 4/Plugins/KaraProduction` konumuna yerleştirin.
+[V0.2.1 pilot paketini indirin](releases/SC4-Turkish-Apartments-v0.2.1-pilot.zip). Oyun kapalıyken arşivi açın. Python 3.12 ile ZIP içindeki `install.ps1 -PackageDirectory .\Plugins` komutu tam paketi kurar ve varsa mevcut kurulum manifestini günceller. `-ScanOnly` seçeneği paket ve kaynak kontrolünü yapar. El ile kurulumda arşivdeki `Plugins/KaraProduction/TurkishApartments` klasörünü Belgeler altındaki `SimCity 4/Plugins/KaraProduction` konumuna yerleştirin.
 
 ## Kaynaktan üretim
 

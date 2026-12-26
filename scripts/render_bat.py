@@ -63,13 +63,13 @@ def setup():
     scene.collection.objects.link(camera)
     scene.camera = camera
     sun = bpy.data.objects.new("SC4 directional key", bpy.data.lights.new("SC4 sun", "SUN"))
-    sun.data.angle = radians(7)
+    sun.data.angle = radians(4.5)
     scene.collection.objects.link(sun)
     fixtures = []
     for name, xyz, max_power in (
-        ("Door porch", (.40,-9.25,3.51), 70),
+        ("Door porch", (.40,-9.60,3.51), 70),
         ("Open balcony fixture", (4.50,-9.38,10.77), 31),
-        ("Balcony ceiling fixture", (-3.65,-9.42,18.56), 23),
+        ("Stairwell landing fixture", (.40,-8.31,7.52), 21),
     ):
         lamp = bpy.data.objects.new(name, bpy.data.lights.new(name, "POINT"))
         scene.collection.objects.link(lamp)
@@ -82,13 +82,13 @@ def setup():
 
 def lighting(rotation, night, sun, sky, fixtures, emitters):
     # The key stays screen-left as each BAT rotation changes.
-    azimuth = radians(-123 + rotation*90)
-    direction = Vector((cos(azimuth), sin(azimuth), 1.18))
+    azimuth = radians(-137 + rotation*90)
+    direction = Vector((cos(azimuth), sin(azimuth), 1.07))
     sun.rotation_euler = (-direction).to_track_quat("-Z","Y").to_euler()
-    sun.data.energy = .32 if night else 2.50
-    sun.data.color = (.59,.66,1) if night else (1,.91,.76)
+    sun.data.energy = .32 if night else 2.28
+    sun.data.color = (.59,.66,1) if night else (1,.93,.83)
     sky.inputs["Color"].default_value = (.23,.28,.49,1) if night else (.63,.74,.91,1)
-    sky.inputs["Strength"].default_value = .38 if night else .83
+    sky.inputs["Strength"].default_value = .38 if night else .56
     for lamp, power in fixtures:
         lamp.data.energy = power if night else 0
     for shader, strength in emitters:

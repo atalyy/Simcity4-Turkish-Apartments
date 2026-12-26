@@ -211,7 +211,7 @@ def previews(folder, output, images):
     output.mkdir(parents=True,exist_ok=True)
     day,night = images["Z5S"]
     old = sprite(folder/"before-Z5S-Day.png",day.size)
-    columns = (("V0.1 • Day",old,"#a1a58c"),("V0.2 • Day",day,"#a1a58c"),("V0.2 • MaxisNite",night,"#53566c"))
+    columns = (("V0.1 • Day",old,"#a1a58c"),("V0.2.1 • Day",day,"#a1a58c"),("V0.2.1 • MaxisNite",night,"#53566c"))
     w,h = day.width+26,day.height+26
     panel = Image.new("RGB",(3*w,h+34),"#262c29")
     pen = ImageDraw.Draw(panel)

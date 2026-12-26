@@ -24,6 +24,7 @@ def release(root, output, game, active):
     previews = {f"assets/previews/{name}":root/"assets/previews"/name for name in (
         "gallery.png", "04-yildiz-before-after.png", "04-yildiz-native-zooms.png", "04-yildiz-night-zooms.png",
         "04-yildiz-facade-conditions.png",
+        "04-yildiz-lot-study.png", "04-yildiz-v020-v021.png",
     )}
     installer = {name:root/name for name in (
         "install.ps1", "uninstall.ps1", "scripts/environment.ps1", "scripts/manage.py",
@@ -32,7 +33,7 @@ def release(root, output, game, active):
     files = assets | documents | previews | installer
     folder = root / "releases"
     folder.mkdir(exist_ok=True)
-    name = "SC4-Turkish-Apartments-v0.2.0-pilot.zip"
+    name = "SC4-Turkish-Apartments-v0.2.1-pilot.zip"
     staged = folder / (name + ".part")
     with ZipFile(staged, "w", ZIP_DEFLATED, compresslevel=3) as archive:
         for artifact, file in sorted(files.items()):

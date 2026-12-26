@@ -2,6 +2,8 @@
 
 V0.1 kaynakları Git’te `backup/v0.1-models` etiketinde ve depodaki özgün `.blend` dosyalarında bulunur. Yeni Yıldız sahnesi `assets/models/04-yildiz-bat.blend` dosyasındadır. `scripts/yildiz_scene.py` geometriyi, `scripts/render_bat.py` ışık ve kameraları, `scripts/bat_lod.py` gölge ve sprite taşıyıcılarını, `scripts/bat_pipeline.py` alfa, FSH ve S3D üretimini, `scripts/package_buildings.py` DBPF ve growable exemplar yazımını yönetir.
 
+`scripts/render_lot_study.py` Blender’da 32×32 m çevre çalışmasını çıkarır. Çalışmada kullanılan çim ve ağaç geometrisi görsel önizlemeye aittir. SC4Lot zemini ve ağaçları yerleşik oyun kaynaklarıyla yerleştirir.
+
 ## Kamera ve ışık
 
 - Bir Blender birimi bir metre ve bir oyun karesi 16×16 metredir. Yıldız’ın lotu 32×32 m’dir. Beş katın görsel yüksekliği Z ekseninde 1,33 ile çarpılır. Yatay ölçü korunur.

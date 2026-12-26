@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.2.1-pilot
+
+- Yıldız’ın sokak cephesi, çıkmalı pencere aksı, tuğla merdiven kovası ve derin balkonlarla yeniden modellendi. Alçak ana kırma çatıya cephe çıkmasının üzerinde kiremitli alınlık eklendi.
+- Giriş saçağı ve merdivenler büyütüldü. Yaya hattı kaldırım, bahçe ve park cebini birbirine bağlıyor. Ayrı lot çalışması, yerleşik zemin ve ağaçların konumunu Blender’da gösteriyor.
+- V0.2.0 ve V0.2.1 gündüz görüntüleri aynı Z5 kamerasında karşılaştırıldı. Oyun içi kabul **Pending In-Game Testing**.
+
 ## 0.2.0-pilot
 
 - Beş katlı Yıldız Apartmanı yeniden modellendi. Pencere girintileri, açık ve camla kapatılmış balkonlar, yağmur inişleri ve kiremit sıraları ayrı geometrilerle oluşturuldu. Avluya bahçe, kaldırım, kapı, çit ve küçük bir park cebi eklendi.

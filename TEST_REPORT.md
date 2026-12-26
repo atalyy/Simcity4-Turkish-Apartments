@@ -1,4 +1,4 @@
-# Turkish Apartments V0.2 · Yıldız pilotu
+# Turkish Apartments V0.2.1 · Yıldız pilotu
 
 **Oyun içi kabul: Pending In-Game Testing.** Karşılaştırma, Steam 1.1.641.0 kurulumundan salt okunur alınan model ve lot referanslarıyla yürütüldü. Tam doğrulama oyun içindeki büyüme, görünüm, gölge, gece geçişi ve eski şehir kaydından yeniden yüklemeyi kapsar.
 
@@ -14,7 +14,7 @@
 | Üst kat geri çekilmesi | Yalçın, Ufuk, Meydan, Nergis |
 | Avlu kanatları | Güneş, Bahar |
 
-V0.2 pilotunda 17,4 m genişliğindeki ana cephe korunarak görünür derinlik artırıldı. Kat yüksekliği 2,84 m, ana kiremit mahyası fiziksel olarak 17,30 m ve 1,33 düzeltmesinden sonra yaklaşık 23,0 m. Gölgelerdeki renk ve yoğunluk farkı pencere girintilerinden, saçaklardan, balkonlardan ve ışığın yönünden geliyor. Önce/sonra görselinde her iki model Z5 güney kamerasında aynı dünya ölçeğiyle çizildi.
+V0.2.1 pilotunda 17,4 m genişliğindeki ana cephe korunarak çıkmalı pencere aksı, tuğla merdiven kovası ve balkon hattı yeniden modellendi. Kat yüksekliği 2,84 m, ana kiremit mahyası fiziksel olarak 16,31 m ve 1,33 düzeltmesinden sonra yaklaşık 21,7 m. Daralan saçak ve çapraz alınlık V0.2.0’ın tek parça çatı silüetini bölüyor. V0.2.0 ve V0.2.1 aynı güney kamerasında Z4 ve Z5 oyun ölçeklerinde karşılaştırıldı. Lot çalışmasında giriş ve park yolunun çim zemine oturması ayrıca incelendi.
 
 ## Yerleşik Maxis referansı
 
@@ -30,7 +30,7 @@ V0.2 pilotunda 17,4 m genişliğindeki ana cephe korunarak görünür derinlik a
 | UV, LOD ve alfa | 20 görünümün çıktı UV’leri tekrar kamera düzlemine çizildi. Gündüz/gece FSH eşleri, saydam silüetler ve 256 piksel sınırı doğrulandı. Gece dokusu çıkarılan test paketi reddedildi. |
 | Büyüme ve geçiş | Yıldız’ın eski TGI’leri, aile kimliği, lot yönü ve growable mekanikleri doğrulandı. Tam paketin diğer 49 oyun dosyası V0.1 ile bayt düzeyinde aynı. |
 | Tam arşiv | 52 oyun dosyası, 15 model, 18 growable lot ve 160 DBPF kaydı. Yerel oyun ve etkin Plugins kaynaklarıyla TGI çakışması bulunmadı. |
-| Kurulum denemesi | Ayrı ve geçici Plugins klasöründe V0.1 kurulumu, V0.2 güncellemesi, manifest kontrolü ve kaldırma başarılı oldu. Etkin oyun dizinine kurulum yapılmadı. |
+| Kurulum denemesi | Ayrı ve geçici Plugins klasöründe V0.1 kurulumu, V0.2.1 güncellemesi, manifest kontrolü ve kaldırma başarılı oldu. |
 
 ## Oyun içi kabul
 
