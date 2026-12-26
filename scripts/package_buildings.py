@@ -112,9 +112,10 @@ def lot_properties(design, limits, family, commercial):
             n = row * width + col
             left, top = col * LOT_TILE, row * LOT_TILE
             yard = design.style == "Garden" or (not commercial and row == 0)
-            terrain = TERRAIN_IID + (0x10 if yard else 0)
-            if design.slug == YILDIZ and not commercial:
-                terrain = 0x251C2000  # Maxis R$$ residential base; all five levels are in SimCity_2.dat.
+            if not commercial:
+                terrain = 0x251C1000 if wealth == 1 else 0x251C2000  # Native Maxis R$/R$$ base grass
+            else:
+                terrain = TERRAIN_IID + (0x10 if yard else 0)
             layout[0x88EDC901 + n] = (UINT32, (2, 0, 0, left + LOT_TILE//2, 0,
                 top + LOT_TILE//2, left, top, left+LOT_TILE, top+LOT_TILE, 0, 0xC45A0020+n, terrain))
     if design.slug == YILDIZ and not commercial:
